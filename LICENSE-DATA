@@ -5,9 +5,7 @@ Data License — Creative Commons Attribution-NonCommercial-ShareAlike 4.0
 Scope
 -----
 
-This license applies to the Paper-Notes corpus data distributed separately
-for paper-notes-mcp (via GitHub Releases archives or locally built corpus
-directories), specifically:
+This notice covers the official Paper Notes corpus distributed separately for paper-notes-mcp via GitHub Releases. Building an index of user-supplied data does not relicense that data. The official corpus can contain:
 
   - notes_zh/** and notes_en/**                    (Chinese and English paper-note Markdown)
   - bm25_notes_{zh,en}.sqlite3 / .json.gz / .json  (BM25 search indexes)
