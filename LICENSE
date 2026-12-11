@@ -2,23 +2,21 @@
 paper-notes-mcp — DUAL LICENSE NOTICE
 ================================================================================
 
-This project ships under TWO licenses. They cover different parts of the
-package and you MUST honor both:
+The source code and separately distributed official corpus have different licenses:
 
   1. SOURCE CODE (everything under src/paper_notes_mcp/ except the data/
      subdirectory, plus scripts/, tests/, pyproject.toml):
          MIT License — see the full text below.
 
-  2. CORPUS DATA (prebuilt corpus archives distributed via GitHub Releases
-     or local directories built from Paper-Notes, including notes_zh/**,
-     bm25_notes_*.sqlite3/.json.gz/.json, papers_with_notes.jsonl, and
-     topics.json):
+  2. OFFICIAL PAPER NOTES CORPUS (distributed separately via GitHub Releases):
          Creative Commons Attribution-NonCommercial-ShareAlike 4.0
          International (CC BY-NC-SA 4.0).
          Sourced from the Paper-Notes corpus (https://papernotes.org).
          See LICENSE-DATA for the short notice and canonical URL, and
          src/paper_notes_mcp/data/LICENSE.txt for the same notice
          co-located with the data.
+
+  User-supplied data remains subject to its source terms.
 
   IMPORTANT: "NonCommercial" means the Paper-Notes corpus content may NOT
   be used for primarily commercial purposes. The MIT-licensed code can be
