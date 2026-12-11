@@ -36,7 +36,7 @@ async def stdio_smoke(cli: str, version: str) -> None:
     from paper_notes_mcp.registry import get_note_service, resolve_data_dir
 
     def documents(lang):
-        return get_note_service(lang).engine.index.documents.values()
+        return get_note_service(lang).index.documents.values()
 
     params = StdioServerParameters(command=cli, env=dict(os.environ))
     with anyio.fail_after(120):

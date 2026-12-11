@@ -1,4 +1,4 @@
-"""``find_similar`` tool — improved similarity over the upstream baseline.
+"""``find_similar`` tool — rank related papers by lexical and metadata similarity.
 
 The algorithm lives in
 ``paper_notes_mcp.services.note_service.NoteService.find_similar``; this

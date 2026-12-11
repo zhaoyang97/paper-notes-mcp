@@ -2,10 +2,10 @@
 
 from pathlib import Path
 
-from .cjk_index import CJKSearchIndex
+from ..search.index import SearchIndex
+from ..search.sqlite_index import SQLiteSearchIndex, validate_legacy_postings
 from .note_files import verify_markdown
 from .paper_list import PaperListService
-from .sqlite_index import SQLiteSearchIndex, validate_legacy_postings
 from .topic_service import TopicService
 
 
@@ -24,7 +24,7 @@ def validate_corpus(stage: Path, *, require_bilingual_mirrors: bool = False) -> 
             if require_bilingual_mirrors or mirror.exists():
                 raise ValueError(f"{lang}: Markdown mirror needs a matching index")
             continue
-        index = SQLiteSearchIndex() if idx_path.suffix == ".sqlite3" else CJKSearchIndex()
+        index = SQLiteSearchIndex() if idx_path.suffix == ".sqlite3" else SearchIndex()
         try:
             index.load(idx_path)
             docs = index.documents

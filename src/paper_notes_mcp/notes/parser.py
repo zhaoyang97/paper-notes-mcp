@@ -5,16 +5,17 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .config import (
-    DOCS_DIR, SKIP_FILES, SKIP_DIRS,
-    DONE_MARKERS, STUB_MARKERS, MIN_DONE_LINES,
-)
+SKIP_FILES = {"TODO.md", "INDEX.md", "AREA_INDEX.md", "index.md"}
+SKIP_DIRS = {"javascripts", "stylesheets", ".git", ".github", "site"}
+DONE_MARKERS = ["## 核心贡献", "## 方法", "## 核心问题", "## 方法详解", "## 背景与动机"]
+STUB_MARKERS = ["待深读论文后补充", "待补充", "摘要暂缺", "待深读"]
+MIN_DONE_LINES = 50
 
 
 @dataclass
 class NoteMetadata:
     """单篇论文笔记的结构化元数据。"""
-    filepath: Path
+    rel_path: str
     title: str = ""
     venue: str = ""
     area: str = ""
@@ -30,40 +31,12 @@ class NoteMetadata:
 
     @property
     def conference(self) -> str:
-        """从文件路径推导会议名。"""
-        try:
-            rel = self.filepath.relative_to(DOCS_DIR)
-            return rel.parts[0] if rel.parts else ""
-        except ValueError:
-            return ""
+        return self.rel_path.split('/')[0]
 
     @property
     def area_from_path(self) -> str:
-        """从文件路径推导子领域。"""
-        try:
-            rel = self.filepath.relative_to(DOCS_DIR)
-            return rel.parts[1] if len(rel.parts) > 1 else ""
-        except ValueError:
-            return ""
-
-    @property
-    def rel_path(self) -> str:
-        """相对于 docs/ 的路径。"""
-        try:
-            return str(self.filepath.relative_to(DOCS_DIR))
-        except ValueError:
-            return str(self.filepath)
-
-
-def normalize_title(title: str) -> str:
-    """标题归一化：小写 + 去 LaTeX/标点 + 合并空格。"""
-    title = title.lower().strip()
-    title = re.sub(r"\$[^$]*\$", "", title)
-    title = re.sub(r"\\text(?:bf|it|rm)\{[^}]*\}", "", title)
-    title = re.sub(r"\{[^}]*\}", "", title)
-    title = re.sub(r"[^\w\s]", " ", title)
-    title = re.sub(r"\s+", " ", title).strip()
-    return title
+        parts = self.rel_path.split('/')
+        return parts[1] if len(parts) >= 3 else ''
 
 
 def _content_start_after_frontmatter(lines: list[str]) -> int:
@@ -80,13 +53,13 @@ def _content_start_after_frontmatter(lines: list[str]) -> int:
     return 0  # 没找到闭合 ---，按无 frontmatter 处理
 
 
-def parse_note(filepath: Path) -> NoteMetadata:
+def parse_note(filepath: Path, *, notes_root: Path) -> NoteMetadata:
     """解析单篇笔记文件，提取所有元数据。"""
-    meta = NoteMetadata(filepath=filepath)
+    meta = NoteMetadata(rel_path=filepath.relative_to(notes_root).as_posix())
 
     try:
         content = filepath.read_text(encoding="utf-8")
-    except Exception:
+    except (OSError, UnicodeError):
         return meta
 
     meta.content = content
@@ -161,18 +134,17 @@ def parse_note(filepath: Path) -> NoteMetadata:
 
 
 def scan_all_notes(
-    docs_dir: Path | None = None,
+    docs_dir: Path,
     venues: list[str] | None = None,
     include_stubs: bool = False,
 ) -> list[NoteMetadata]:
     """扫描所有笔记文件，返回元数据列表。
 
     Args:
-        docs_dir: 笔记根目录，默认 config.DOCS_DIR
+        docs_dir: 笔记根目录
         venues: 限定会议列表，None 表示所有
         include_stubs: 是否包含 stub 笔记
     """
-    docs_dir = docs_dir or DOCS_DIR
     notes = []
 
     for conf_dir in sorted(docs_dir.iterdir()):
@@ -183,30 +155,14 @@ def scan_all_notes(
 
         for root, dirs, files in os.walk(conf_dir):
             # 过滤隐藏目录
-            dirs[:] = [d for d in dirs if not d.startswith(".")]
-            for f in files:
+            dirs[:] = sorted(d for d in dirs if not d.startswith("."))
+            for f in sorted(files):
                 if not f.endswith(".md") or f in SKIP_FILES:
                     continue
                 fp = Path(root) / f
-                meta = parse_note(fp)
+                meta = parse_note(fp, notes_root=docs_dir)
                 if meta.is_stub and not include_stubs:
                     continue
                 notes.append(meta)
 
-    return notes
-
-
-def scan_venue_notes(venue_dir: Path, include_stubs: bool = False) -> list[NoteMetadata]:
-    """扫描单个会议目录下的所有笔记。"""
-    notes = []
-    for root, dirs, files in os.walk(venue_dir):
-        dirs[:] = [d for d in dirs if not d.startswith(".")]
-        for f in files:
-            if not f.endswith(".md") or f in SKIP_FILES:
-                continue
-            fp = Path(root) / f
-            meta = parse_note(fp)
-            if meta.is_stub and not include_stubs:
-                continue
-            notes.append(meta)
     return notes

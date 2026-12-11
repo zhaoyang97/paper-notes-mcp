@@ -26,7 +26,7 @@ bash scripts/check_installed_wheel.sh
 
 - Keep runtime dependencies minimal (`mcp` + standard library).
 - Do not commit corpus data (`*.sqlite3`, `bm25_*.json*`, `notes_*/`, `papers_with_notes.jsonl`, `topics.json`) into Git.
-- Do not hand-edit files under `src/paper_notes_mcp/vendored/` unless syncing from upstream and updating `src/paper_notes_mcp/vendored/README.md`.
+- Maintain the parser and search modules in this repository. Do not copy code from sibling checkouts as part of a corpus build.
 - Add regression tests for bug fixes and new CLI/tool options.
 - Write commit messages and pull request descriptions in clear English.
 

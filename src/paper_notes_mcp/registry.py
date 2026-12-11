@@ -17,11 +17,15 @@ from contextvars import ContextVar
 from functools import lru_cache, wraps
 from pathlib import Path
 
-from .services.corpus_layout import active_generation, default_corpus_dir, has_corpus_data
+from .services.corpus_layout import (
+    active_generation,
+    bundled_data_dir,
+    default_corpus_dir,
+    has_corpus_data,
+)
 from .services.note_service import NoteService
 from .services.paper_list import PaperListService
 from .services.topic_service import TopicService
-from .vendored.config import data_dir as bundled_data_dir
 
 _snapshot: ContextVar[Path | None] = ContextVar("corpus_snapshot", default=None)
 

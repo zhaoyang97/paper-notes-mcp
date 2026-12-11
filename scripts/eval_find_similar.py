@@ -2,7 +2,7 @@
 
 We don't have hand-labeled ground truth at this scale, so the harness uses
 four programmatic proxies that together give a defensible answer to "is the
-new algorithm at least as good as the upstream baseline?".
+new algorithm at least as good as the title-and-summary baseline?".
 
 Metrics (all computed at ``top_k=10`` by default):
 
@@ -31,8 +31,7 @@ The first form prints a markdown report to stdout. The second form writes it
 to the given file. Case studies for 3 hand-picked anchors are appended at the
 bottom so a human can sanity-check the numbers.
 
-The baseline used for comparison is the upstream
-``vendored.search.engine.SearchEngine.similar_notes`` algorithm, which builds
+The title-and-summary unigram baseline builds
 ``query = title + " " + summary`` and returns BM25 top-k with no boosts and
 no diversity step.
 """
@@ -57,7 +56,7 @@ sys.path.insert(0, str(SRC_ROOT))
 
 
 def parse_args() -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Evaluate find_similar v2 vs upstream baseline.")
+    p = argparse.ArgumentParser(description="Evaluate find_similar v2 vs title-and-summary baseline.")
     p.add_argument("--lang", choices=["zh", "en", "classic"], default="zh")
     p.add_argument(
         "--index",
@@ -228,9 +227,23 @@ def sample_anchors(all_docs: list, n: int, seed: int) -> list:
 # ─── algorithms under test ───
 
 
-def baseline_top_k(engine, anchor_doc, k: int):
-    """Upstream ``SearchEngine.similar_notes`` returns BM25 top-k for ``title + summary``."""
-    return engine.similar_notes(anchor_doc.filepath, top_k=k)
+def baseline_top_k(index, anchor_doc, k: int, *, idf=None):
+    """Rank title and summary unigrams without boosts or diversification."""
+    from paper_notes_mcp.search.tokenizer import tokenize_unigrams
+    from paper_notes_mcp.services.note_service import BM25_B, BM25_K1
+
+    get_idf = index.get_idf if idf is None else idf
+    scores: dict[int, float] = defaultdict(float)
+    for term in tokenize_unigrams(f"{anchor_doc.title} {anchor_doc.summary}"):
+        weight = get_idf(term)
+        for doc_id, frequency in index.get_postings(term):
+            document = index.documents[doc_id]
+            length_scale = 1 - BM25_B + BM25_B * document.doc_length / index.avg_doc_length
+            tf = frequency * (BM25_K1 + 1) / (frequency + BM25_K1 * length_scale)
+            if document.filepath != anchor_doc.filepath:
+                scores[doc_id] += weight * tf
+    ranked = sorted(scores, key=scores.__getitem__, reverse=True)
+    return [index.documents[doc_id] for doc_id in ranked[:k]]
 
 
 def new_top_k(service, anchor_doc, k: int, *, diversify: bool):
@@ -259,7 +272,6 @@ def main() -> None:
 
     from paper_notes_mcp.registry import index_path as resolve_index
     from paper_notes_mcp.services.note_service import NoteService
-    from paper_notes_mcp.vendored.search import SearchEngine, SearchIndex
 
     index_path = args.index or resolve_index(args.lang)
     if not index_path.is_file():
@@ -269,22 +281,10 @@ def main() -> None:
     print(f"\nLoading {index_path.name}…", file=sys.stderr)
     t0 = time.time()
     service = NoteService.load(index_path, lang=args.lang)
-    idx = service.engine.index
+    idx = service.index
 
     cached_idf = lru_cache(maxsize=4096)(idx.get_idf)
 
-    class UnigramBaseline(SearchIndex):
-        def get_idf(self, term):
-            return cached_idf(term)
-
-        def get_postings(self, term):
-            return idx.get_postings(term)
-
-    baseline = UnigramBaseline()
-    baseline.documents = idx.documents
-    baseline.avg_doc_length = idx.avg_doc_length
-    baseline.total_docs = idx.total_docs
-    engine = SearchEngine(index=baseline)
     all_docs = list(idx.documents.values())
     print(f"  loaded {len(all_docs)} docs in {time.time() - t0:.1f}s", file=sys.stderr)
 
@@ -314,7 +314,7 @@ def main() -> None:
             n_anchors_with_proxy += 1
 
         for label, hits in (
-            ("baseline",     baseline_top_k(engine, anchor, args.top_k)),
+            ("baseline",     baseline_top_k(idx, anchor, args.top_k, idf=cached_idf)),
             ("new_no_mmr",   new_top_k(service, anchor, args.top_k, diversify=False)),
             ("new_with_mmr", new_top_k(service, anchor, args.top_k, diversify=True)),
         ):
@@ -327,7 +327,7 @@ def main() -> None:
 
     # ── render markdown report ──
     out_lines: list[str] = []
-    out_lines.append("# `find_similar` v2 — evaluation vs upstream baseline\n")
+    out_lines.append("# `find_similar` v2 — evaluation vs title-and-summary baseline\n")
     out_lines.append(f"- corpus: `{index_path.name}` ({len(all_docs)} docs)")
     out_lines.append(f"- anchors sampled: {len(anchors)} (stratified across (venue, area), seed={args.seed})")
     out_lines.append(
@@ -391,7 +391,7 @@ def main() -> None:
         out_lines.append("")
         out_lines.append("| # | baseline (title — venue/area) | new_with_mmr (title — venue/area) |")
         out_lines.append("|---|-------------------------------|-----------------------------------|")
-        b = baseline_top_k(engine, anchor, 5)
+        b = baseline_top_k(idx, anchor, 5, idf=cached_idf)
         n = new_top_k(service, anchor, 5, diversify=True)
         for i in range(5):
             bi = f"{b[i].title[:60]} — {b[i].venue}/{b[i].area}" if i < len(b) else "—"

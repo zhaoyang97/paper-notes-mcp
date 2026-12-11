@@ -375,11 +375,11 @@ def test_english_only_corpus_falls_back_from_default_zh(tmp_path, monkeypatch):
 
 
 def test_find_similar_weights_avoid_spurious_cjk_bigrams():
-    from paper_notes_mcp.services.cjk_index import CJKSearchIndex
+    from paper_notes_mcp.search.index import SearchIndex
+    from paper_notes_mcp.search.result import SearchResult
     from paper_notes_mcp.services.note_service import NoteService
-    from paper_notes_mcp.vendored.search.engine import SearchResult
 
-    service = NoteService.from_index(CJKSearchIndex(), lang="zh")
+    service = NoteService.from_index(SearchIndex(), lang="zh")
     target = SearchResult(
         doc_id=0,
         score=0.0,

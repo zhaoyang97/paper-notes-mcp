@@ -1,11 +1,6 @@
 """Shared fixtures: build a tiny in-memory BM25 index from the bundled
 fixture markdown files in ``tests/fixtures/notes/`` and inject it into the
 runtime registry so all tools / resources see it transparently.
-
-The data-dir / docs-dir env vars are set at **module load time** (NOT in a
-fixture), because the vendored parser captures ``DOCS_DIR`` at import time
-via ``from .config import DOCS_DIR``. Setting the env var later wouldn't
-propagate.
 """
 
 from __future__ import annotations
@@ -20,10 +15,6 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 FIXTURE_NOTES = Path(__file__).parent / "fixtures" / "notes"
 FIXTURE_DATA = Path(__file__).parent / "fixtures" / ".data"
 
-# IMPORTANT: set BEFORE pytest imports any paper_notes_mcp module.
-# vendored.parser does `from .config import DOCS_DIR` at top-level, which
-# snapshots the value at import time — too late if we waited for a fixture.
-os.environ["PAPER_NOTES_DOCS_DIR"] = str(FIXTURE_NOTES)
 os.environ["PAPER_NOTES_MCP_DATA_DIR"] = str(FIXTURE_DATA)
 
 
@@ -34,10 +25,11 @@ def fixture_data_dir() -> Path:
         shutil.rmtree(FIXTURE_DATA)
     FIXTURE_DATA.mkdir(parents=True, exist_ok=True)
 
-    from paper_notes_mcp.services.cjk_index import CJKSearchIndex
+    from paper_notes_mcp.notes.parser import scan_all_notes
+    from paper_notes_mcp.search.index import SearchIndex
 
-    idx = CJKSearchIndex()
-    idx.build(docs_dir=FIXTURE_NOTES)
+    idx = SearchIndex()
+    idx.build_from_notes(scan_all_notes(FIXTURE_NOTES))
     out = FIXTURE_DATA / "bm25_notes_zh.json"
     idx.save(out)
 

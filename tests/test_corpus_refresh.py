@@ -6,13 +6,12 @@ import sys
 from pathlib import Path
 
 from paper_notes_mcp.registry import get_note_service, get_paper_list
-from paper_notes_mcp.services.cjk_index import CJKSearchIndex
-from paper_notes_mcp.services.sqlite_index import write_index
-from paper_notes_mcp.vendored.search.indexer import IndexDocument
+from paper_notes_mcp.search.index import IndexDocument, SearchIndex
+from paper_notes_mcp.search.sqlite_index import write_index
 
 
 def make_index(path: Path, size: int) -> None:
-    index = CJKSearchIndex()
+    index = SearchIndex()
     for i in range(size):
         index.documents[i] = IndexDocument(
             i, f"CVPR2025/area/{i}.md", f"Note {i}", "CVPR2025", "area",

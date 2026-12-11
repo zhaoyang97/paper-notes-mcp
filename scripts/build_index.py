@@ -100,9 +100,8 @@ class Note:
 
 
 def iter_notes(src_docs: Path, lang: str, venues: set[str], include_stubs: bool):
+    from paper_notes_mcp.notes.parser import SKIP_DIRS, SKIP_FILES, parse_note
     from paper_notes_mcp.services.note_files import read_note_body
-    from paper_notes_mcp.vendored.config import SKIP_DIRS, SKIP_FILES
-    from paper_notes_mcp.vendored.parser import parse_note
 
     for path in sorted(src_docs.glob("*/*/*.md")):
         venue, area, name = path.relative_to(src_docs).parts
@@ -110,7 +109,7 @@ def iter_notes(src_docs: Path, lang: str, venues: set[str], include_stubs: bool)
                 or area.startswith(".") or (venues and venue not in venues)
                 or not path.is_file() or not path.resolve().is_relative_to(src_docs)):
             continue
-        parsed = parse_note(path)
+        parsed = parse_note(path, notes_root=src_docs)
         if not parsed.content.lstrip("\ufeff").strip():
             try:
                 read_note_body(path)
@@ -143,8 +142,8 @@ def note_from_metadata(lang: str, markdown: bytes, relative: str, parsed) -> Not
 
 
 def iter_release_notes(src_docs: Path, lang: str, records: dict[str, dict], mirror: Path):
+    from paper_notes_mcp.notes.parser import parse_note
     from paper_notes_mcp.services.note_sections import scan_sections
-    from paper_notes_mcp.vendored.parser import parse_note
 
     for relative, entry in sorted(records.items()):
         markdown = read_snapshot_note(src_docs, entry)
@@ -152,7 +151,7 @@ def iter_release_notes(src_docs: Path, lang: str, records: dict[str, dict], mirr
         dst.parent.mkdir(parents=True, exist_ok=True)
         with dst.open("xb") as stream:
             stream.write(markdown)
-        parsed = parse_note(dst)
+        parsed = parse_note(dst, notes_root=mirror)
         raw_text = markdown.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
         if raw_text != parsed.content or not markdown.decode("utf-8-sig").strip():
             raise ValueError(f"Cannot index verified release snapshot note: {lang}/{relative}")
@@ -172,10 +171,10 @@ def build_one(
     stage: Path,
     args: argparse.Namespace,
 ) -> tuple[set[str], dict[str, list[str]], dict[tuple[str, str], list[str]]]:
-    from paper_notes_mcp.services.cjk_index import CJKSearchIndex
+    from paper_notes_mcp.search.index import SearchIndex
+    from paper_notes_mcp.search.sqlite_index import write_index
     from paper_notes_mcp.services.note_files import verify_markdown
     from paper_notes_mcp.services.note_service import normalize_arxiv_id
-    from paper_notes_mcp.services.sqlite_index import write_index
 
     venues = {v.strip() for v in args.venues.split(",") if v.strip()}
     mirror = stage / f"notes_{lang}"
@@ -198,8 +197,8 @@ def build_one(
                 dst.write_bytes(note.markdown)
             yield note
 
-    index = CJKSearchIndex()
-    n = index._build_from_notes(notes())
+    index = SearchIndex()
+    n = index.build_from_notes(notes())
     if not n:
         raise ValueError(f"No {lang} notes indexed from {src_docs}; check source and venue filters")
     stem = f"bm25_notes_{lang}"

@@ -74,13 +74,15 @@ def test_find_similar_mmr_vs_no_diversify_returns_same_count(note_service):
 
 def test_find_similar_baseline_comparison(note_service):
     """Sanity: our re-ranker should rank the two true peers no worse than the
-    upstream ``SearchEngine.similar_notes`` baseline does on this corpus.
+    title-and-summary unigram baseline does on this corpus.
     """
+    from scripts.eval_find_similar import baseline_top_k
+
     new = note_service.find_similar(ANCHOR, top_k=5)
     new_arxivs = [h.arxiv_id for h in new]
 
     target = note_service.get_doc(ANCHOR)
-    baseline = note_service.engine.similar_notes(target.filepath, top_k=5)
+    baseline = baseline_top_k(note_service.index, target, 5)
     baseline_arxivs = [r.arxiv_id for r in baseline]
 
     truth = {"2502.21002", "2503.05003"}

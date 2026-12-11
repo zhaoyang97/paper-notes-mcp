@@ -73,6 +73,11 @@ async def test_stdio_host_handshake_and_tool_calls(fixture_data_dir):
             assert note["title"] == hit["title"]
             assert note["sections"]
 
+            related = _extract(await session.call_tool("find_similar", {
+                "id": hit["id"], "lang": hit["language_actual"], "top_k": 3,
+            }))
+            assert related and all(item["id"] != hit["id"] for item in related)
+
             english = _extract(await session.call_tool("search_notes", {
                 "query": "gui agent", "lang": "en", "top_k": 1,
             }))[0]

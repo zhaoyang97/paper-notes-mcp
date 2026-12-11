@@ -36,7 +36,7 @@ def test_bilingual_build_and_format_switch(tmp_path, monkeypatch):
         path = index_path(lang)
         assert path.suffix == ".sqlite3"
         srv = NoteService.load(path, lang)
-        assert {d.filepath for d in srv.engine.index.documents.values()} == {
+        assert {d.filepath for d in srv.index.documents.values()} == {
             p.relative_to(markdown_dir(lang)).as_posix()
             for p in markdown_dir(lang).rglob("*.md")
         }
@@ -143,7 +143,7 @@ def test_release_only_indexes_and_packs_approved_content(tmp_path, release_input
     assert b"Released background token." in (stage / "notes_en" / NOTE_PATH).read_bytes()
     for lang in ("zh", "en"):
         service = NoteService.load(stage / f"bm25_notes_{lang}.sqlite3", lang)
-        assert {d.filepath for d in service.engine.index.documents.values()} == {NOTE_PATH}
+        assert {d.filepath for d in service.index.documents.values()} == {NOTE_PATH}
         assert bool(service.search("approvedbodytoken")) == (lang == "zh")
         assert not service.search("privaterevisiontoken")
         if lang == "en":

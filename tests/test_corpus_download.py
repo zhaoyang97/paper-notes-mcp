@@ -307,13 +307,13 @@ def test_legacy_json_postings_are_checked(notes_only):
     import gzip
     import json
 
-    from paper_notes_mcp.services.cjk_index import CJKSearchIndex
+    from paper_notes_mcp.notes.parser import scan_all_notes
+    from paper_notes_mcp.search.index import SearchIndex
 
     mirror = notes_only / "notes_zh"
-    idx = CJKSearchIndex()
-    idx.build(mirror)
-    for doc in idx.documents.values():
-        doc.filepath = Path(doc.filepath).relative_to(mirror).as_posix()
+    idx = SearchIndex()
+    idx.build_from_notes(scan_all_notes(mirror))
+    assert all(not Path(doc.filepath).is_absolute() for doc in idx.documents.values())
     legacy = notes_only / "bm25_notes_zh.json.gz"
     (notes_only / "bm25_notes_zh.sqlite3").unlink()
     idx.save(legacy)

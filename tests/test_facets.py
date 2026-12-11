@@ -1,5 +1,5 @@
 """Tests for the facet filters (venue series / year / keyword) and the
-CJK-bigram tokenizer added on top of the vendored BM25 index.
+CJK-bigram tokenizer used by the BM25 index.
 
 Integration tests run through ``search_notes_impl`` against the tiny fixture
 corpus built by ``conftest.py`` (CVPR2025 + NeurIPS2025, all year 2025).
@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import pytest
 
-from paper_notes_mcp.services.cjk_index import (
-    CJKSearchIndex,
+from paper_notes_mcp.search.index import SearchIndex
+from paper_notes_mcp.search.tokenizer import (
     cjk_bigrams,
     expand_bilingual_query,
     tokenize_cjk,
@@ -132,7 +132,7 @@ def test_tokenize_cjk_english_only_has_no_bigrams():
 
 
 def test_cjksearchindex_tokenize_matches_helper():
-    assert CJKSearchIndex.tokenize("即插即用") == tokenize_cjk("即插即用")
+    assert SearchIndex.tokenize("即插即用") == tokenize_cjk("即插即用")
 
 
 def test_expand_bilingual_query_adds_missing_counterpart():
@@ -146,12 +146,12 @@ def test_expand_bilingual_query_adds_missing_counterpart():
 def test_cjk_index_gzip_roundtrip(tmp_path):
     from paper_notes_mcp.registry import get_note_service
 
-    src_idx = get_note_service("zh").engine.index
+    src_idx = get_note_service("zh").index
     gz_path = tmp_path / "bm25_notes_zh.json.gz"
     src_idx.save(gz_path)
     assert gz_path.exists() and gz_path.stat().st_size > 0
 
-    loaded = CJKSearchIndex()
+    loaded = SearchIndex()
     n = loaded.load(gz_path)
     assert n == src_idx.total_docs
     assert loaded.doc_freq == src_idx.doc_freq
