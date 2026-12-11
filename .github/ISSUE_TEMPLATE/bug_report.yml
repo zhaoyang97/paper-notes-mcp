@@ -1,0 +1,33 @@
+name: Bug report
+description: Report a bug in paper-notes-mcp
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected to happen.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: paper-notes-mcp version
+      description: Output of `paper-notes-mcp --version`
+      placeholder: "0.0.1"
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: MCP host & OS
+      placeholder: "Claude Code / Codex CLI / VS Code on macOS 15, Python 3.12"
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction steps / logs
+      description: Include tool call arguments, `--check-data` output, or error traceback.
+    validations:
+      required: true

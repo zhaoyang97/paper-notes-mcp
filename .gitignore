@@ -1,0 +1,50 @@
+# Build artifacts
+build/
+dist/
+*.egg-info/
+*.egg
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+
+# Local corpus, kept out of Git and source builds.
+src/paper_notes_mcp/data/bm25_*.json
+src/paper_notes_mcp/data/bm25_*.json.gz
+src/paper_notes_mcp/data/bm25_*.sqlite3
+src/paper_notes_mcp/data/papers_with_notes.jsonl
+src/paper_notes_mcp/data/notes_*/
+src/paper_notes_mcp/data/classic/
+src/paper_notes_mcp/data/.build-*/
+src/paper_notes_mcp/data/.generations/
+src/paper_notes_mcp/data/.current
+src/paper_notes_mcp/data/.build-lock/
+
+# Test fixture index — regenerated from tests/fixtures/notes/ by conftest.py
+# on every run, so it must never be committed (the markdown under
+# tests/fixtures/notes/ is the source of truth).
+tests/fixtures/.data/
+
+# Virtual envs
+.venv/
+venv/
+env/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+*.swp
+
+# Coverage
+.coverage
+htmlcov/
+coverage.xml
+
+# Optional local build destination
+.local-corpus/

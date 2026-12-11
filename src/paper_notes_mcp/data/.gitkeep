@@ -1,0 +1,5 @@
+# BM25 index files (bm25_notes_zh.json, bm25_notes_en.json, bm25_classic.json)
+# and the per-language markdown mirrors (notes_zh/, notes_en/, classic/) are
+# produced by `python scripts/build_index.py` and shipped inside the PyPI
+# wheel via `[tool.hatch.build.targets.wheel.force-include]` in pyproject.toml.
+# They are deliberately git-ignored.

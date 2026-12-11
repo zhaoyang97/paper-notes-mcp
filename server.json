@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.zhaoyang97/paper-notes-mcp",
+  "description": "Local MCP server to search AI paper notes, read sections, and find related papers.",
+  "repository": {
+    "url": "https://github.com/zhaoyang97/paper-notes-mcp",
+    "source": "github"
+  },
+  "version": "0.0.2",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "papernotes-mcp",
+      "version": "0.0.2",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "PAPER_NOTES_MCP_DATA_DIR",
+          "description": "Optional absolute path to a custom local corpus directory. When omitted, defaults to the per-user cache populated by `papernotes-mcp --download-data`.",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}

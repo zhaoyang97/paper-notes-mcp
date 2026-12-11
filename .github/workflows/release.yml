@@ -1,0 +1,143 @@
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Serialize release runs for a tag without interrupting an in-flight publish.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.identity.outputs.version }}
+      artifact: ${{ steps.artifact.outputs.artifact }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Require manual dispatch on a version tag
+        id: identity
+        run: python -I scripts/verify_release.py identity
+      - name: Install build and test dependencies
+        run: python -m pip install -e '.[dev]' build 'hatchling==1.33.0' twine
+      - name: Run fixture tests and lint
+        run: |
+          python -m pytest -q
+          ruff check .
+      - name: Build and verify code distributions only
+        run: |
+          export SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)
+          python -m build --no-isolation --outdir "$RUNNER_TEMP/code-dist"
+          python -I scripts/verify_release.py dist --directory "$RUNNER_TEMP/code-dist"
+          twine check "$RUNNER_TEMP"/code-dist/*
+      - name: Name this attempt's code artifact
+        id: artifact
+        run: printf 'artifact=code-dist-%s\n' "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.artifact.outputs.artifact }}
+          path: ${{ runner.temp }}/code-dist/
+          if-no-files-found: error
+
+  verify-corpus:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: corpus-release
+    # GitHub only exposes drafts to callers with push access. Scope the token
+    # to the staging step; the wheel and corpus smoke gets no API token.
+    permissions:
+      contents: write
+    outputs:
+      record: ${{ steps.corpus.outputs.record }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.artifact }}
+          path: ${{ runner.temp }}/code-dist
+      - name: Verify the exact staged pair against independent approval
+        id: corpus
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CORPUS_RELEASE_APPROVAL: ${{ vars.CORPUS_RELEASE_APPROVAL }}
+        run: python -I scripts/verify_release.py stage --directory "$RUNNER_TEMP/staged-corpus"
+      - name: Validate the installed wheel and approved local corpus
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+          CORPUS_SHA256: ${{ steps.corpus.outputs.sha256 }}
+        run: |
+          python -I scripts/verify_release.py dist --directory "$RUNNER_TEMP/code-dist"
+          python -I scripts/smoke_release_wheel.py \
+            --version "$VERSION" \
+            --wheel "$RUNNER_TEMP/code-dist/papernotes_mcp-$VERSION-py3-none-any.whl" \
+            --archive "$RUNNER_TEMP/staged-corpus/paper-notes-corpus-$GITHUB_REF_NAME.tar.gz" \
+            --sha256 "$CORPUS_SHA256"
+
+  publish-github:
+    needs: verify-corpus
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Recheck and publish only the verified draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERIFIED_CORPUS: ${{ needs.verify-corpus.outputs.record }}
+        run: python -I scripts/verify_release.py publish --directory "$RUNNER_TEMP/staged-corpus"
+      - name: Download and verify the exact published assets anonymously
+        env:
+          VERIFIED_CORPUS: ${{ needs.verify-corpus.outputs.record }}
+        run: python -I scripts/verify_release.py public --directory "$RUNNER_TEMP/public-corpus"
+
+  publish-pypi:
+    needs: [build, verify-corpus, publish-github]
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.artifact }}
+          path: ${{ runner.temp }}/code-dist
+      - name: Recheck public release after approval or a PyPI-only rerun
+        env:
+          VERIFIED_CORPUS: ${{ needs.verify-corpus.outputs.record }}
+        run: python -I scripts/verify_release.py public --directory "$RUNNER_TEMP/public-corpus"
+      - name: Refuse conflicting PyPI files and select only missing distributions
+        id: pending
+        run: |
+          python -I scripts/verify_release.py pypi \
+            --directory "$RUNNER_TEMP/code-dist" --pending pypi-pending
+      - name: Publish to PyPI (Trusted Publishing)
+        if: steps.pending.outputs.upload == 'true'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: pypi-pending/

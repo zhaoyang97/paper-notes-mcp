@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Installation & Host Setup Docs
+    url: https://github.com/zhaoyang97/paper-notes-mcp/blob/main/docs/manual-install_en.md
+    about: Read the manual installation guide (or docs/manual-install.md for Chinese) before opening a setup issue.
+  - name: Contributing Guidelines
+    url: https://github.com/zhaoyang97/paper-notes-mcp/blob/main/CONTRIBUTING.md
+    about: Want to submit a pull request? Check local development and testing instructions here.
+  - name: Security Vulnerability Report
+    url: https://github.com/zhaoyang97/paper-notes-mcp/security/advisories/new
+    about: Report security issues privately instead of opening a public issue.

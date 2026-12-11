@@ -1,0 +1,55 @@
+================================================================================
+paper-notes-mcp — DUAL LICENSE NOTICE
+================================================================================
+
+This project ships under TWO licenses. They cover different parts of the
+package and you MUST honor both:
+
+  1. SOURCE CODE (everything under src/paper_notes_mcp/ except the data/
+     subdirectory, plus scripts/, tests/, pyproject.toml):
+         MIT License — see the full text below.
+
+  2. CORPUS DATA (prebuilt corpus archives distributed via GitHub Releases
+     or local directories built from Paper-Notes, including notes_zh/**,
+     bm25_notes_*.sqlite3/.json.gz/.json, papers_with_notes.jsonl, and
+     topics.json):
+         Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+         International (CC BY-NC-SA 4.0).
+         Sourced from the Paper-Notes corpus (https://papernotes.org).
+         See LICENSE-DATA for the short notice and canonical URL, and
+         src/paper_notes_mcp/data/LICENSE.txt for the same notice
+         co-located with the data.
+
+  IMPORTANT: "NonCommercial" means the Paper-Notes corpus content may NOT
+  be used for primarily commercial purposes. The MIT-licensed code can be
+  used commercially; the data cannot. If you redistribute the data (e.g.
+  in a derived dataset, a fine-tuning corpus, or a hosted search service),
+  you must:
+    - attribute https://papernotes.org,
+    - preserve the `source_url` field included in every server response,
+    - release derivatives under the same CC BY-NC-SA 4.0 license, and
+    - keep your use non-commercial.
+
+================================================================================
+MIT License (applies to SOURCE CODE only — see scope above)
+================================================================================
+
+Copyright (c) 2026 paper-notes-mcp contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

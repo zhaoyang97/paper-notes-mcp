@@ -1,0 +1,24 @@
+================================================================================
+DATA LICENSE — CC BY-NC-SA 4.0
+================================================================================
+
+The paper-note markdown, BM25 indexes (SQLite / JSON), conference catalog,
+and curated topic lists used by paper-notes-mcp are sourced from the
+Paper-Notes corpus (https://papernotes.org) and distributed under Creative
+Commons Attribution-NonCommercial-ShareAlike 4.0 International.
+
+  - Full notice and scope:  ../../../../LICENSE-DATA
+  - Code license (MIT, source only):  ../../../../LICENSE
+  - Canonical legal text:  https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+Key points (not a substitute for the license):
+
+  1. Attribute https://papernotes.org when you re-use the data.
+  2. NonCommercial only — you may NOT use this data to power a paid product.
+  3. ShareAlike — derivatives must use the same CC BY-NC-SA 4.0 license.
+  4. The MCP server returns a `source_url` with every response; please
+     keep it intact in any downstream surface that displays the content.
+
+This is a separate license from the MIT-licensed paper-notes-mcp source code.
+Both apply to this package; see the top-level LICENSE for the full dual-
+license notice.

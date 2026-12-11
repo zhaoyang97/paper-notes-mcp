@@ -1,0 +1,99 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "papernotes-mcp"
+dynamic = ["version"]
+description = "Local MCP server for AI paper notes, BM25 search, and conference catalogs."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Yang Zhao", email = "zhaoyang97@users.noreply.github.com" }]
+keywords = ["mcp", "model-context-protocol", "paper-notes", "arxiv", "academic", "llm", "agent"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "mcp>=1.12,<2",
+    "typing-extensions>=4.4; python_version < '3.12'",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.6",
+]
+
+[project.scripts]
+papernotes-mcp = "paper_notes_mcp.__main__:main"
+paper-notes-mcp = "paper_notes_mcp.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/zhaoyang97/paper-notes-mcp"
+Documentation = "https://github.com/zhaoyang97/paper-notes-mcp#readme"
+Source = "https://github.com/zhaoyang97/paper-notes-mcp"
+Issues = "https://github.com/zhaoyang97/paper-notes-mcp/issues"
+
+# Single source of truth for the version: src/paper_notes_mcp/__init__.py.
+# Bump `__version__` there and both the wheel metadata and the runtime
+# `--version` flag follow automatically.
+[tool.hatch.version]
+path = "src/paper_notes_mcp/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/paper_notes_mcp"]
+# A source build ships code only; corpus installation is explicitly separate.
+exclude = ["src/paper_notes_mcp/data"]
+
+[tool.hatch.build.targets.sdist]
+exclude = ["src/paper_notes_mcp/data"]
+include = [
+    "src/paper_notes_mcp",
+    "CLAUDE.md",
+    "scripts/build_index.py",
+    "scripts/export_release_notes.py",
+    "scripts/smoke_release_wheel.py",
+    "scripts/pack_corpus.py",
+    "scripts/release_corpus.py",
+    "scripts/verify_release.py",
+    "scripts/check_installed_wheel.sh",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "docs",
+    "tests",
+    "README.md",
+    "README_en.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "LICENSE-DATA",
+    "server.json",
+    "pyproject.toml",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+# Vendored files are exact copies of upstream paper_notes; do not lint them
+# (they follow the upstream style and are managed by the sync process).
+extend-exclude = ["src/paper_notes_mcp/vendored"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = "test_*.py"
+addopts = "-ra -q"

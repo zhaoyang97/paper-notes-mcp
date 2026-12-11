@@ -1,0 +1,76 @@
+================================================================================
+Data License — Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+================================================================================
+
+Scope
+-----
+
+This license applies to the Paper-Notes corpus data distributed separately
+for paper-notes-mcp (via GitHub Releases archives or locally built corpus
+directories), specifically:
+
+  - notes_zh/** and notes_en/**                    (Chinese and English paper-note Markdown)
+  - bm25_notes_{zh,en}.sqlite3 / .json.gz / .json  (BM25 search indexes)
+  - papers_with_notes.jsonl                        (conference paper catalog)
+  - topics.json                                    (curated topic reading lists)
+
+The source code of paper-notes-mcp itself is MIT-licensed; see LICENSE.
+
+Origin
+------
+
+The paper-note markdown is sourced from the Paper-Notes corpus:
+
+  https://papernotes.org
+  https://github.com/zhaoyang97/Paper-Notes
+
+Each entry was human-curated (often LLM-assisted) and bucketed into a 46-class
+taxonomy across 11 top AI conferences. The corpus is published under
+CC BY-NC-SA 4.0 by the Paper-Notes authors; this server re-distributes a
+snapshot under the same license.
+
+License (short notice)
+----------------------
+
+Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
+(CC BY-NC-SA 4.0)
+
+You are free to:
+
+  - Share — copy and redistribute the material in any medium or format
+  - Adapt — remix, transform, and build upon the material
+
+Under the following terms:
+
+  - Attribution — You must give appropriate credit to https://papernotes.org,
+    provide a link to the license, and indicate if changes were made. The
+    MCP server already returns a `source_url` field with every response;
+    please keep it intact when surfacing or redistributing the data.
+  - NonCommercial — The license does not permit uses primarily intended for
+    or directed toward commercial advantage or monetary compensation. Do not
+    assume a use qualifies just because it is internal or unpaid; see the
+    canonical license text below.
+  - ShareAlike — If you remix, transform, or build upon the material, you
+    must distribute your contributions under the same license as the
+    original (CC BY-NC-SA 4.0).
+  - No additional restrictions — You may not apply legal terms or
+    technological measures that legally restrict others from doing anything
+    the license permits.
+
+Canonical text
+--------------
+
+The full legal code of CC BY-NC-SA 4.0 lives at:
+
+  https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+A human-readable summary (not a substitute for the license) is at:
+
+  https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Disclaimer
+----------
+
+THE DATA IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. The paper-notes
+are research summaries; they may contain inaccuracies. Always verify against
+the original papers before relying on any claim for a downstream decision.
