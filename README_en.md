@@ -111,9 +111,7 @@ body, so any LLM that surfaces the content naturally carries the citation.
 
 ### Improved `find_similar`
 
-Built-in `SearchEngine.similar_notes` in the upstream `paper_notes` package
-uses only `title + summary` as a pseudo-query and ignores keywords / area /
-diversity. We replace it with a four-step pipeline:
+The comparison baseline queries BM25 with only `title + summary`. The production search uses a four-step pipeline:
 
 1. **Weighted query**: deduplicated bag with `keywords ×3 + title ×2 + summary ×1`,
    stopwords stripped, capped to ~60 unique tokens.

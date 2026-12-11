@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.0.2] — Unreleased
 
+- Maintain note parsing and search directly in the MCP package. Existing corpus formats remain supported.
+
 - Publish the code-only `papernotes-mcp` distribution only after verifying the approved GitHub Release corpus.
 - Build distributable indexes and Markdown exclusively from explicitly approved snapshots. Preserve both Markdown mirrors in local builds.
 - Require SHA-256 verification before corpus installation and validate index postings before activation. Reuse an identical healthy installation and provide offline cleanup for old generations.

@@ -1,10 +1,4 @@
-"""Note service: thin wrapper around the vendored BM25 engine plus an improved
-``find_similar`` algorithm (weighted query + keyword-Jaccard rerank +
-area/venue boost + MMR diversification).
-
-Everything here is host-agnostic — the MCP tool layer just adapts these
-return types into TypedDicts.
-"""
+"""BM25 retrieval, facet filtering and similarity reranking for paper notes."""
 
 from __future__ import annotations
 
@@ -13,10 +7,10 @@ from dataclasses import dataclass
 from heapq import nlargest
 from pathlib import Path
 
-from ..vendored.search import SearchEngine, SearchIndex
-from ..vendored.search.engine import SearchResult
-from ..vendored.search.indexer import IndexDocument
-from .cjk_index import CJKSearchIndex, expand_bilingual_query
+from ..search.index import IndexDocument, SearchIndex
+from ..search.result import SearchResult
+from ..search.sqlite_index import SQLiteSearchIndex
+from ..search.tokenizer import expand_bilingual_query, tokenize_unigrams
 from .facets import (
     distinction_matches,
     distinction_rank,
@@ -26,7 +20,9 @@ from .facets import (
     year_matches,
 )
 from .source_url import url_from_filepath
-from .sqlite_index import SQLiteSearchIndex
+
+BM25_K1 = 1.5
+BM25_B = 0.75
 
 # ─── find_similar v2 tunables (overridable in tests / future grid search) ───
 
@@ -124,8 +120,8 @@ class NoteService:
     typically holds one or two of these in memory for the process lifetime.
     """
 
-    def __init__(self, engine: SearchEngine, lang: str = "zh") -> None:
-        self.engine = engine
+    def __init__(self, index: SearchIndex, lang: str = "zh") -> None:
+        self.index = index
         self.lang = lang
         # Lazily-built O(1) lookup maps over the (immutable) index documents,
         # so get_note / find_similar don't linear-scan the whole corpus per call.
@@ -136,22 +132,19 @@ class NoteService:
 
     @classmethod
     def load(cls, index_path: Path, lang: str = "zh") -> NoteService:
-        # CJKSearchIndex (not the vendored SearchIndex) so query-time
-        # tokenization is bigram-aware, matching the bigram-enriched index.
-        idx = SQLiteSearchIndex() if index_path.suffix == ".sqlite3" else CJKSearchIndex()
+        idx = SQLiteSearchIndex() if index_path.suffix == ".sqlite3" else SearchIndex()
         idx.load(index_path)
-        eng = SearchEngine(index=idx)
-        return cls(eng, lang=lang)
+        return cls(idx, lang=lang)
 
     @classmethod
     def from_index(cls, index: SearchIndex, lang: str = "zh") -> NoteService:
-        return cls(SearchEngine(index=index), lang=lang)
+        return cls(index, lang=lang)
 
     # ── search ──
 
     def _bm25_scores(self, query: str) -> dict[int, float]:
         """Compute BM25 scores over the full index with pre-computed IDFs."""
-        tokens = self.engine.index.tokenize(query)
+        tokens = self.index.tokenize(query)
         if not tokens:
             return {}
         token_weights: dict[str, float] = {}
@@ -163,13 +156,13 @@ class NoteService:
         """Compute BM25 scores directly from a pre-weighted token dictionary."""
         if not token_weights:
             return {}
-        idx = self.engine.index
+        idx = self.index
         avgdl = idx.avg_doc_length
         if avgdl <= 0:
             return {}
 
-        k1 = self.engine.k1
-        b = self.engine.b
+        k1 = BM25_K1
+        b = BM25_B
         k1_plus_1 = k1 + 1.0
         one_minus_b = 1.0 - b
         b_over_avgdl = b / avgdl
@@ -229,7 +222,7 @@ class NoteService:
         if distinction and distinction.lower() == "all":
             distinction = None
 
-        docs = self.engine.index.documents
+        docs = self.index.documents
         area_norm = area.strip().lower() if area else None
         query_clean = query.strip() if query else ""
 
@@ -313,7 +306,7 @@ class NoteService:
             by_arxiv: dict[str, IndexDocument] = {}
             by_path: dict[str, IndexDocument] = {}
             by_venue_arxiv: dict[tuple[str, str], list[str]] = {}
-            for doc in self.engine.index.documents.values():
+            for doc in self.index.documents.values():
                 path = doc.filepath.replace("\\", "/")
                 if doc.arxiv_id:
                     norm_id = normalize_arxiv_id(doc.arxiv_id)
@@ -339,7 +332,7 @@ class NoteService:
     def get_doc(self, id_or_filepath: str) -> SearchResult | None:
         """Look up a single document by arxiv_id OR filepath.
 
-        Returns the raw vendored ``SearchResult`` (without a score), or ``None``
+        Returns the internal ``SearchResult`` (without a score), or ``None``
         if not found. Use ``get_hit()`` if you need the wrapped ``NoteHit``.
         """
         doc = self._resolve_doc(id_or_filepath)
@@ -361,7 +354,7 @@ class NoteService:
     ) -> list[NoteHit]:
         """Find papers similar to a given note.
 
-        Improvements over the upstream ``SearchEngine.similar_notes``:
+        Improvements over the title-plus-summary BM25 baseline:
 
         1. Weighted query (``keywords ×3 + title ×2 + summary ×1``) with
            stopword stripping and a 60-token cap.
@@ -401,7 +394,7 @@ class NoteService:
 
         # ── 2) BM25 candidate pool (excluding self) ──
         raw_scores = self._bm25_scores_for_weights(token_weights)
-        docs = self.engine.index.documents
+        docs = self.index.documents
         # Filter self + scope BEFORE taking RERANK_POOL so scoped queries
         # (same_area / same_venue) still get a full candidate pool.
         scoped_items: list[tuple[int, float]] = []
@@ -462,7 +455,7 @@ class NoteService:
         never from repeated or reordered query tokens.
         """
         tokens: dict[str, float] = {}
-        tokenize = self.engine.index.tokenize
+        tokenize = self.index.tokenize
 
         def _add(text: str, weight: float) -> None:
             for tok in tokenize(text):
@@ -511,7 +504,7 @@ class NoteService:
         )
 
     def _doc_distinctions(self, doc_id: int) -> tuple[str, ...]:
-        dist_map = getattr(self.engine.index, "distinctions", None)
+        dist_map = getattr(self.index, "distinctions", None)
         return dist_map.get(doc_id, ()) if dist_map else ()
 
     def _to_hit(self, r: SearchResult) -> NoteHit:
@@ -538,14 +531,8 @@ class NoteService:
 
 
 def _tokenize_for_query(text: str) -> list[str]:
-    """Unigram tokenization for query/candidate token sets.
-
-    Delegates to the vendored :meth:`SearchIndex.tokenize` so query-time and
-    index-time tokenization can never drift. (The engine re-tokenizes the
-    joined query with CJK bigrams at search time; here we only need unigrams
-    for the weighted query bag and the MMR candidate token sets.)
-    """
-    return SearchIndex.tokenize(text)
+    """Use body unigrams for the weighted query and MMR candidate tokens."""
+    return tokenize_unigrams(text)
 
 
 def _jaccard(a: set[str], b: set[str]) -> float:

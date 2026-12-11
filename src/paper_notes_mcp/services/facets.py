@@ -1,10 +1,9 @@
 """Facet helpers: derive structured filters (venue series, year, keywords)
 from the flat ``venue`` string the BM25 index stores.
 
-The upstream index models a paper's venue as a single fused string such as
+The index stores a paper's venue as a single fused string such as
 ``"CVPR2025"`` — conference series and year are not separate fields. Rather
-than re-index (the vendored ``IndexDocument`` schema is frozen by the
-exact-copy contract), we derive ``(series, year)`` at query time here and
+than change the index schema, we derive ``(series, year)`` at query time and
 post-filter the BM25 candidate pool in :class:`~.note_service.NoteService`.
 
 All matching is case-insensitive and punctuation-insensitive so an agent can

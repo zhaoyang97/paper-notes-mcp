@@ -12,8 +12,7 @@ from pathlib import Path
 from struct import Struct, iter_unpack
 from threading import Lock
 
-from ..vendored.search.indexer import IndexDocument
-from .cjk_index import CJKSearchIndex
+from .index import IndexDocument, SearchIndex
 
 _VERSION = 1
 _PAIR = Struct("<II")
@@ -43,14 +42,14 @@ def _validate_postings_row(
         raise ValueError(f"Invalid postings document frequency for {term!r}")
 
 
-def validate_legacy_postings(index: CJKSearchIndex) -> None:
+def validate_legacy_postings(index: SearchIndex) -> None:
     """Apply the same checks to legacy JSON, which derives df from the posting list."""
     for term, pairs in index.inverted_index.items():
         _validate_postings_row(term, index.doc_freq[term], pairs, index.documents)
 
 
 def write_index(
-    index: CJKSearchIndex,
+    index: SearchIndex,
     path: Path,
     *,
     distinctions_by_filepath: dict[str, list[str]] | None = None,
@@ -88,7 +87,7 @@ def write_index(
             ))
 
 
-class SQLiteSearchIndex(CJKSearchIndex):
+class SQLiteSearchIndex(SearchIndex):
     def __init__(self) -> None:
         super().__init__()
         self._db: sqlite3.Connection | None = None

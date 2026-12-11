@@ -16,6 +16,11 @@ BUILD_LOCK = ".build-lock"
 _GENERATION_NAME = re.compile(r"[0-9a-f]{32}")
 
 
+def bundled_data_dir() -> Path:
+    """Locate optional local data in a source checkout."""
+    return Path(__file__).resolve().parents[1] / "data"
+
+
 def default_corpus_dir() -> Path:
     """Return the per-user cache directory for downloaded corpus data."""
     if sys.platform == "win32":

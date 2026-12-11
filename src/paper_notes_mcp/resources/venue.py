@@ -37,7 +37,7 @@ def read_venue_impl(venue: str, *, lang: str = "zh") -> str:
         return f"> Source: {build_venue_url(venue, lang=lang)}\n\n_(Index not built: {e})_\n"
 
     docs = [
-        d for d in service.engine.index.documents.values() if d.venue == venue
+        d for d in service.index.documents.values() if d.venue == venue
     ]
     source_url = build_venue_url(venue, lang=actual_lang)
 
