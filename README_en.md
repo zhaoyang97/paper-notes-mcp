@@ -12,8 +12,10 @@
 
 `paper-notes-mcp` is a local stdio **Model Context Protocol (MCP) server** that connects the structured [Paper Notes](https://en.papernotes.org/) corpus (CC BY-NC-SA 4.0) to GitHub Copilot, Claude Code, Codex CLI, Cursor, Claude Desktop, Cline, Continue, Gemini CLI, Windsurf, and other MCP hosts.
 
-- **Read online**: [Paper Notes (EN)](https://en.papernotes.org/) · [Paper Notes (ZH)](https://papernotes.org/)
-- **Browse Top 100 by topic**: [All Topics](https://en.papernotes.org/topics/)
+- **Read online**: [Paper Notes (EN)](https://en.papernotes.org/) · [Paper Notes (ZH)](https://papernotes.org/) · [Awesome AI Papers](https://awesome.papernotes.org/en/)
+- **Core conference directories (EN)**: [NeurIPS 2026](https://en.papernotes.org/NeurIPS2026/) · [CVPR 2026](https://en.papernotes.org/CVPR2026/) · [ICLR 2026](https://en.papernotes.org/ICLR2026/) · [ICML 2026](https://en.papernotes.org/ICML2026/) · [ACL 2026](https://en.papernotes.org/ACL2026/) · [ECCV 2026](https://en.papernotes.org/ECCV2026/)
+- **Browse Top 100 by topic (EN)**: [All Topics](https://en.papernotes.org/topics/) — [LLM Reasoning](https://en.papernotes.org/topics/llm_reasoning/) · [LLM Agent](https://en.papernotes.org/topics/llm_agent/) · [Multimodal VLM](https://en.papernotes.org/topics/multimodal_vlm/) · [LLM Efficiency](https://en.papernotes.org/topics/llm_efficiency/) · [LLM Safety](https://en.papernotes.org/topics/llm_safety/) · [Image Generation](https://en.papernotes.org/topics/image_generation/) · [3D Reconstruction](https://en.papernotes.org/topics/3d_reconstruction/) · [Robotics](https://en.papernotes.org/topics/robotics/) · [Autonomous Driving](https://en.papernotes.org/topics/autonomous_driving/)
+- **Flagship classic deep-dives**: [Transformer](https://awesome.papernotes.org/en/era3_attention/2017_transformer/) · [FlashAttention](https://awesome.papernotes.org/en/era4_foundation_models/2022_flashattention/) · [DeepSeek-R1](https://awesome.papernotes.org/en/era5_genai_explosion/2025_deepseek_r1/) · [3DGS](https://awesome.papernotes.org/en/era5_genai_explosion/2023_3dgs/)
 
 ## ✨ Why
 
