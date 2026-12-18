@@ -14,8 +14,10 @@
 
 `paper-notes-mcp` 是一个本地 stdio **Model Context Protocol（MCP）server**，将 [Paper Notes](https://papernotes.org/) 的结构化论文笔记语料接入 GitHub Copilot、Claude Code、Codex CLI、Cursor、Claude Desktop、Cline、Continue、Gemini CLI、Windsurf 等 MCP 客户端。
 
-- **在线阅读**：[Paper Notes 主站](https://papernotes.org/) · [English Edition](https://en.papernotes.org/)
-- **按领域看 Top 100**：[全部领域](https://papernotes.org/topics/)
+- **在线阅读**：[Paper Notes 主站](https://papernotes.org/) · [English Edition](https://en.papernotes.org/) · [Awesome AI Papers](https://awesome.papernotes.org/)
+- **热门会议目录**：[NeurIPS 2026](https://papernotes.org/NeurIPS2026/) · [CVPR 2026](https://papernotes.org/CVPR2026/) · [ICLR 2026](https://papernotes.org/ICLR2026/) · [ICML 2026](https://papernotes.org/ICML2026/) · [ACL 2026](https://papernotes.org/ACL2026/)（[English Edition](https://en.papernotes.org/CVPR2026/)）
+- **按领域看 Top 100**：[全部领域](https://papernotes.org/topics/)（[LLM 推理](https://papernotes.org/topics/llm_reasoning/) · [LLM Agent](https://papernotes.org/topics/llm_agent/) · [多模态 VLM](https://papernotes.org/topics/multimodal_vlm/) · [自动驾驶](https://papernotes.org/topics/autonomous_driving/) · [English Topics](https://en.papernotes.org/topics/)）
+- **经典论文长文**：[Transformer](https://awesome.papernotes.org/era3_attention/2017_transformer/) · [FlashAttention](https://awesome.papernotes.org/era4_foundation_models/2022_flashattention/) · [DeepSeek-R1](https://awesome.papernotes.org/era5_genai_explosion/2025_deepseek_r1/)
 
 ## ✨ 核心特性
 
