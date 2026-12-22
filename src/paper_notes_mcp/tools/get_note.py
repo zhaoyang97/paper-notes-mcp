@@ -10,6 +10,7 @@ from ..services.note_files import local_note_file, read_note_body
 from ..services.note_sections import parse_sections
 from ..services.note_service import NoteService, normalize_arxiv_id
 from ..services.source_url import url_from_filepath
+from . import READ_ONLY_ANNOTATIONS
 
 if TYPE_CHECKING:
     from mcp.server.fastmcp import FastMCP
@@ -151,7 +152,7 @@ def get_note_impl(
 
 
 def register(mcp: FastMCP) -> None:
-    @mcp.tool(description=_DESCRIPTION)
+    @mcp.tool(description=_DESCRIPTION, annotations=READ_ONLY_ANNOTATIONS)
     def get_note(
         id: str,
         sections: list[str] | None = None,
