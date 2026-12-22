@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 from ..registry import get_note_service_with_fallback, with_corpus_snapshot
 from ..schemas import NoteHitSchema, hit_to_schema
+from . import READ_ONLY_ANNOTATIONS
 
 if TYPE_CHECKING:
     from mcp.server.fastmcp import FastMCP
@@ -67,7 +68,7 @@ def search_notes_impl(
 
 
 def register(mcp: FastMCP) -> None:
-    @mcp.tool(description=_DESCRIPTION)
+    @mcp.tool(description=_DESCRIPTION, annotations=READ_ONLY_ANNOTATIONS)
     def search_notes(
         query: str = "",
         venue: str | None = None,

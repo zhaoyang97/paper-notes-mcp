@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from ..registry import get_topic_service, with_corpus_snapshot
+from . import READ_ONLY_ANNOTATIONS
 
 if TYPE_CHECKING:
     from mcp.server.fastmcp import FastMCP
@@ -72,7 +73,7 @@ def get_topic_papers_impl(
 
 
 def register(mcp: FastMCP) -> None:
-    @mcp.tool(description=_DESCRIPTION)
+    @mcp.tool(description=_DESCRIPTION, annotations=READ_ONLY_ANNOTATIONS)
     def get_topic_papers(
         topic: str | None = None,
         venue: str | None = None,

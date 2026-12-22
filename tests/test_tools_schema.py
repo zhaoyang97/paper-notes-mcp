@@ -227,6 +227,21 @@ def test_get_paper_meta_unknown_returns_empty_shape():
     assert out["title"] == ""
 
 
+def test_registered_tools_have_read_only_annotations_and_meta_param_desc():
+    from paper_notes_mcp.server import mcp
+
+    tools = mcp._tool_manager.list_tools()
+    assert len(tools) == 6
+    for tool in tools:
+        assert tool.annotations is not None
+        assert tool.annotations.readOnlyHint is True
+        assert tool.annotations.destructiveHint is False
+        assert tool.annotations.idempotentHint is True
+        assert tool.annotations.openWorldHint is False
+    meta_tool = next(t for t in tools if t.name == "get_paper_meta")
+    assert meta_tool.parameters["properties"]["arxiv_id"].get("description")
+
+
 def test_sections_ignore_headings_inside_fences():
     code = "````python\n```\n## a code comment\nprint(1)\n````"
     body = (f"Preamble\n## Method ##\n{code}\n## Results\nScore 1.\n"

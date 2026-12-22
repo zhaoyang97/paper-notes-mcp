@@ -10,6 +10,7 @@ from ..registry import get_note_service, get_paper_list, markdown_dir, with_corp
 from ..services.note_files import local_note_file
 from ..services.paper_list import Paper, PaperHit
 from ..services.source_url import WEB_BASE_EN, WEB_BASE_ZH
+from . import READ_ONLY_ANNOTATIONS
 
 if TYPE_CHECKING:
     from mcp.server.fastmcp import FastMCP
@@ -83,4 +84,8 @@ def list_papers_impl(
 
 
 def register(mcp: FastMCP) -> None:
-    mcp.tool(name="list_papers", description=_DESCRIPTION)(list_papers_impl)
+    mcp.tool(
+        name="list_papers",
+        description=_DESCRIPTION,
+        annotations=READ_ONLY_ANNOTATIONS,
+    )(list_papers_impl)

@@ -2,21 +2,38 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Annotated
+
+from pydantic import Field
 
 from ..registry import get_note_service, get_paper_list, with_corpus_snapshot
 from ..schemas import PaperMetaSchema
 from ..services.facets import split_venue
 from ..services.note_service import normalize_arxiv_id
+from . import READ_ONLY_ANNOTATIONS
 
 if TYPE_CHECKING:
     from mcp.server.fastmcp import FastMCP
 
 
 _DESCRIPTION = (
-    "Look up metadata for a single arxiv id: which conference, which subfield, "
-    "whether we have a curated note in Chinese and/or English, and the canonical "
-    "URL(s) for each, plus the code link if available in the paper catalog."
+    "Look up offline metadata for a single paper by arXiv ID: conference venue, "
+    "subfield, curated Chinese/English note availability and canonical URLs, "
+    "and code repository link when present in the local catalog. "
+    "Accepts plain IDs (e.g. '2503.12345'), versioned IDs ('2503.12345v2'), "
+    "or 'arXiv:'-prefixed IDs; version suffixes and prefixes are normalized automatically. "
+    "Read-only, idempotent, requires no authentication or network calls; if the ID is "
+    "not found in the installed corpus, returns an object with empty strings, null `year`, "
+    "and false note flags rather than raising an error. "
+    "Use this when you already have an arXiv ID and only need venue, URLs, or code links; "
+    "use `get_note` to read note sections, `search_notes` for keyword search, or "
+    "`list_papers` to browse multiple papers by venue or filter."
+)
+
+_ARXIV_ID_DESCRIPTION = (
+    "Single arXiv identifier to resolve. Accepts canonical IDs like '2503.12345', "
+    "versioned IDs like '2503.12345v2', or prefixed forms like 'arXiv:2503.12345' "
+    "(prefix and version suffix are stripped before lookup)."
 )
 
 
@@ -67,8 +84,10 @@ def get_paper_meta_impl(arxiv_id: str) -> PaperMetaSchema:
 
 
 def register(mcp: FastMCP) -> None:
-    @mcp.tool(description=_DESCRIPTION)
-    def get_paper_meta(arxiv_id: str) -> PaperMetaSchema:
+    @mcp.tool(description=_DESCRIPTION, annotations=READ_ONLY_ANNOTATIONS)
+    def get_paper_meta(
+        arxiv_id: Annotated[str, Field(description=_ARXIV_ID_DESCRIPTION)],
+    ) -> PaperMetaSchema:
         """Resolve an arxiv_id to its note URLs and metadata."""
         return get_paper_meta_impl(arxiv_id=arxiv_id)
 
